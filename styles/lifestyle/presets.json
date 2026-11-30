@@ -1,0 +1,233 @@
+{
+  "_about": "Lifestyle & Creator Editorial mode as numbers. Read by tools/plan_cuts.py, tools/creator_captions.py and the Remotion CreatorEdit composition. Every control runs 0-5. Keep in step with substyles.md, captions-and-text.md and look-and-sound.md.",
+  "mode": "lifestyle",
+
+  "defaults": {
+    "substyle": "casual",
+    "edge_handle_s": 0.2,
+    "edge_handle_range_s": [0.15, 0.3],
+    "target_duration_s": null,
+    "platform": "all"
+  },
+
+  "intensities": {
+    "raw": {
+      "label": "Raw & Natural",
+      "values": { "cut_frequency": 1, "pause_preservation": 4, "zoom_intensity": 1, "transition_intensity": 0, "text_overlay_frequency": 0, "sfx_frequency": 0, "caption_intensity": 1 },
+      "edge_handle_s": 0.3
+    },
+    "light": {
+      "label": "Light Editorial",
+      "values": { "cut_frequency": 2, "pause_preservation": 3, "zoom_intensity": 2, "transition_intensity": 1, "text_overlay_frequency": 1, "sfx_frequency": 0, "caption_intensity": 2 },
+      "edge_handle_s": 0.25
+    },
+    "balanced": {
+      "label": "Balanced Creator",
+      "values": { "cut_frequency": 3, "pause_preservation": 2, "zoom_intensity": 3, "transition_intensity": 2, "text_overlay_frequency": 2, "sfx_frequency": 1, "caption_intensity": 3 },
+      "edge_handle_s": 0.2
+    },
+    "high-energy": {
+      "label": "High Energy",
+      "values": { "cut_frequency": 5, "pause_preservation": 1, "zoom_intensity": 4, "transition_intensity": 3, "text_overlay_frequency": 3, "sfx_frequency": 2, "caption_intensity": 4 },
+      "edge_handle_s": 0.15
+    },
+    "cinematic": {
+      "label": "Cinematic Lifestyle",
+      "values": { "cut_frequency": 3, "pause_preservation": 3, "zoom_intensity": 1, "transition_intensity": 4, "text_overlay_frequency": 1, "sfx_frequency": 0, "caption_intensity": 2 },
+      "adjust": { "music_intensity": 1 },
+      "edge_handle_s": 0.25
+    }
+  },
+
+  "substyles": {
+    "casual": {
+      "label": "Casual Conversation",
+      "default_intensity": "light",
+      "values": { "creator_visibility": 5, "broll_frequency": 1, "music_intensity": 0 },
+      "adjust": { "pause_preservation": 1 },
+      "caption_preset": "conversational",
+      "visual_treatment": "natural"
+    },
+    "brand": {
+      "label": "Personal Brand Editorial",
+      "default_intensity": "balanced",
+      "values": { "creator_visibility": 4, "broll_frequency": 2, "music_intensity": 2 },
+      "adjust": {},
+      "caption_preset": "editorial",
+      "visual_treatment": "warm_editorial"
+    },
+    "vlog": {
+      "label": "Lifestyle Vlog",
+      "default_intensity": "cinematic",
+      "values": { "creator_visibility": 2, "broll_frequency": 4, "music_intensity": 3 },
+      "adjust": {},
+      "caption_preset": "conversational",
+      "visual_treatment": "soft_lifestyle"
+    },
+    "ugc": {
+      "label": "Organic UGC",
+      "default_intensity": "balanced",
+      "values": { "creator_visibility": 3, "broll_frequency": 3, "music_intensity": 2 },
+      "adjust": { "cut_frequency": 1 },
+      "caption_preset": "ugc",
+      "visual_treatment": "clean_commercial"
+    },
+    "reflective": {
+      "label": "Reflective Storytelling",
+      "default_intensity": "light",
+      "values": { "creator_visibility": 4, "broll_frequency": 2, "music_intensity": 1 },
+      "adjust": { "pause_preservation": 2, "cut_frequency": -1, "zoom_intensity": -1 },
+      "caption_preset": "minimal",
+      "visual_treatment": "soft_lifestyle"
+    },
+    "playful": {
+      "label": "Playful Commentary",
+      "default_intensity": "high-energy",
+      "values": { "creator_visibility": 5, "broll_frequency": 1, "music_intensity": 1 },
+      "adjust": {},
+      "caption_preset": "playful",
+      "visual_treatment": "vibrant_lifestyle"
+    }
+  },
+
+  "control_map": {
+    "_about": "What each 0-5 level means in practice. Index = level.",
+    "pause_preservation": {
+      "keep_pauses_up_to_s": [0.25, 0.4, 0.6, 0.8, 1.2, 2.0],
+      "trim_longer_pauses_to_s": [0.15, 0.25, 0.35, 0.45, 0.6, 0.9]
+    },
+    "cut_frequency": {
+      "filler_policy": ["keep", "keep", "hesitation_only", "strong", "strong", "strong"],
+      "flag_soft_fillers": [false, false, false, false, true, true],
+      "_policies": "keep = never cut um/uh. hesitation_only = cut um/uh only when it sits next to a pause of 0.3s or more. strong = cut every um/uh. Soft fillers (like, you know, so) are only ever flagged, never cut automatically."
+    },
+    "zoom_intensity": {
+      "max_punch_ins_per_min": [0, 0.5, 1, 2, 3, 4],
+      "punch_in_scale": [1.0, 1.08, 1.12, 1.15, 1.2, 1.25],
+      "comedic_snap_scale": 1.3,
+      "ease_frames": [0, 8, 6, 5, 3, 0]
+    },
+    "transition_intensity": {
+      "allowed": [
+        ["cut", "j_cut", "l_cut"],
+        ["cut", "j_cut", "l_cut", "fade_short"],
+        ["cut", "j_cut", "l_cut", "fade_short", "fade", "match_cut"],
+        ["cut", "j_cut", "l_cut", "fade_short", "fade", "match_cut", "freeze_frame", "snap_zoom"],
+        ["cut", "j_cut", "l_cut", "fade_short", "fade", "match_cut", "freeze_frame", "snap_zoom", "split_screen", "picture_in_picture", "music_montage"],
+        ["cut", "j_cut", "l_cut", "fade_short", "fade", "match_cut", "freeze_frame", "snap_zoom", "split_screen", "picture_in_picture", "music_montage"]
+      ],
+      "fade_short_frames": 6,
+      "fade_frames": 12
+    },
+    "text_overlay_frequency": { "max_per_min": [0, 1, 2, 3, 4, 6] },
+    "sfx_frequency": { "max_per_min": [0, 0.5, 1, 2, 3, 4] },
+    "caption_intensity": {
+      "max_emphasis_words_per_caption": [0, 0, 1, 1, 1, 2],
+      "max_share_of_captions_with_emphasis": [0, 0, 0.15, 0.25, 0.35, 0.5]
+    },
+    "creator_visibility": { "min_share_of_runtime_on_creator": [0.2, 0.4, 0.55, 0.7, 0.8, 0.9] },
+    "broll_frequency": { "max_share_of_runtime_on_broll": [0, 0.1, 0.2, 0.35, 0.5, 0.7] },
+    "music_intensity": {
+      "name": ["none", "ambient", "subtle", "moderate", "moderate", "music-driven"],
+      "music_db_under_voice": [null, -30, -25, -20, -20, -16],
+      "music_only_sections_db": [null, -18, -16, -14, -14, -14]
+    }
+  },
+
+  "caption_presets": {
+    "minimal": {
+      "label": "Minimal",
+      "font": "Inter, 'Segoe UI', Helvetica, Arial, sans-serif",
+      "weight": 500, "size_px": 46, "case": "sentence",
+      "color": "#FFFFFF", "shadow": "0 2px 10px rgba(0,0,0,0.6)", "box": null,
+      "max_words": 7, "max_chars_per_line": 26, "max_lines": 2,
+      "y": 0.74, "animation": "fade", "anim_frames": 3,
+      "emphasis": "none"
+    },
+    "editorial": {
+      "label": "Editorial",
+      "font": "Inter, 'Segoe UI', Helvetica, Arial, sans-serif",
+      "emphasis_font": "'DM Serif Display', 'Playfair Display', Georgia, serif",
+      "weight": 600, "size_px": 50, "case": "sentence",
+      "color": "#F2EBDD", "shadow": "0 2px 12px rgba(0,0,0,0.55)", "box": null,
+      "max_words": 6, "max_chars_per_line": 24, "max_lines": 2,
+      "y": 0.72, "animation": "fade", "anim_frames": 4,
+      "emphasis": "serif_italic_accent"
+    },
+    "conversational": {
+      "label": "Conversational",
+      "font": "Inter, 'Segoe UI', Helvetica, Arial, sans-serif",
+      "weight": 600, "size_px": 48, "case": "sentence",
+      "color": "#FFFFFF", "shadow": "0 2px 10px rgba(0,0,0,0.65)", "box": null,
+      "max_words": 6, "max_chars_per_line": 24, "max_lines": 2,
+      "y": 0.73, "animation": "cut", "anim_frames": 0,
+      "emphasis": "bold_accent"
+    },
+    "playful": {
+      "label": "Playful",
+      "font": "Inter, 'Segoe UI', Helvetica, Arial, sans-serif",
+      "weight": 800, "size_px": 56, "case": "sentence",
+      "color": "#FFFFFF", "shadow": "0 3px 0 rgba(0,0,0,0.85), 0 4px 14px rgba(0,0,0,0.5)", "box": null,
+      "max_words": 5, "max_chars_per_line": 20, "max_lines": 2,
+      "y": 0.71, "animation": "pop", "anim_frames": 4,
+      "emphasis": "scale_accent"
+    },
+    "ugc": {
+      "label": "UGC",
+      "font": "Inter, 'Segoe UI', Helvetica, Arial, sans-serif",
+      "weight": 700, "size_px": 50, "case": "sentence",
+      "color": "#111111", "shadow": null, "box": { "color": "#FFFFFF", "radius": 14, "padding_px": [8, 18] },
+      "max_words": 6, "max_chars_per_line": 24, "max_lines": 2,
+      "y": 0.70, "animation": "fade", "anim_frames": 3,
+      "emphasis": "bold_accent"
+    }
+  },
+
+  "brand": {
+    "_about": "Colors and fonts for overlays and caption emphasis. Starts from the palette in styles/brand.md. Change here to rebrand.",
+    "accent": "#7A1F2B",
+    "accent_on_dark": "#E8B4A0",
+    "secondary": "#2F4A3A",
+    "cream": "#F2EBDD",
+    "ink": "#111111",
+    "playful_accent": "#FFD84D",
+    "display_font": "'DM Serif Display', 'Playfair Display', Georgia, serif",
+    "label_font": "'IBM Plex Mono', Consolas, 'Courier New', monospace"
+  },
+
+  "visual_treatments": {
+    "_about": "FFmpeg filters for the final look. All deliberately gentle. None of them smooth or lighten skin. Empty string = no change.",
+    "natural": "",
+    "warm_editorial": "colorbalance=rs=0.03:bs=-0.03:rm=0.02:bm=-0.02,eq=contrast=1.04:saturation=1.02",
+    "soft_lifestyle": "eq=contrast=0.95:brightness=0.015:saturation=0.95,colorbalance=rh=0.02:bh=-0.01",
+    "moody_editorial": "eq=contrast=1.07:brightness=-0.03:saturation=0.88,colorbalance=bs=0.02:rh=0.02",
+    "clean_commercial": "eq=contrast=1.04:saturation=1.04,unsharp=5:5:0.25",
+    "analog": "colorbalance=rs=0.03:bs=-0.02,eq=contrast=0.96:saturation=0.9,noise=alls=5:allf=t",
+    "vibrant_lifestyle": "vibrance=intensity=0.15,eq=contrast=1.03"
+  },
+
+  "audio": {
+    "_about": "Voice first. Gentle cleanup only, so speech never sounds processed. Ambient sound is never gated out.",
+    "voice_chain": "highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=10:release=150:makeup=2",
+    "light_denoise": "afftdn=nr=8:nf=-40",
+    "denoise_when_noise_floor_above_db": -50,
+    "duck": "sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400",
+    "loudness": { "integrated_lufs": -14, "true_peak_db": -1, "lra": 11 },
+    "crossfade_frames": [2, 4]
+  },
+
+  "platforms": {
+    "_about": "Safe zones in px at 1080x1920 where app buttons and text sit. Approximate and on the careful side; check one still in the app's own preview if unsure.",
+    "all":    { "label": "Safe on all three", "safe": { "top": 220, "bottom": 440, "left": 60, "right": 150 }, "max_length_s": 180 },
+    "reels":  { "label": "Instagram Reels", "safe": { "top": 220, "bottom": 420, "left": 60, "right": 150 }, "max_length_s": 180 },
+    "tiktok": { "label": "TikTok", "safe": { "top": 160, "bottom": 440, "left": 60, "right": 150 }, "max_length_s": 600 },
+    "shorts": { "label": "YouTube Shorts", "safe": { "top": 200, "bottom": 380, "left": 60, "right": 140 }, "max_length_s": 180 }
+  },
+
+  "export": {
+    "width": 1080, "height": 1920,
+    "video": "-c:v libx264 -profile:v high -pix_fmt yuv420p -crf 18 -preset slow -movflags +faststart",
+    "audio": "-c:a aac -b:a 320k -ar 48000",
+    "fps": "source frame rate (30 or 29.97 for phone footage); never convert 30 to 24 in this mode"
+  }
+}

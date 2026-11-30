@@ -24,6 +24,7 @@ node_modules/
 .venv/
 __pycache__/
 remotion/out/
+remotion/public/
 .hyperframes/
 
 # Media files anywhere in the project, just in case

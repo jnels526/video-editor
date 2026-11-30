@@ -10,6 +10,12 @@ Each file here is one editing style. Claude picks one for every edit.
 | `brand.md` | Faceless personal brand: your voice, no face, an editorial magazine look (mini-docs, visual essays, visual diaries) |
 | `storytelling.md` | Storytelling rules used for **every** video (hooks, tension, payoff) |
 | `_template.md` | Blank starting point for a new style |
+| `lifestyle/` | **A separate editing mode**, Lifestyle & Creator Editorial: you on camera, casual talk, vlogs, products, reflections, comedy. Six substyles and five editing intensities. Start with `lifestyle/README.md` |
+
+## Two editing modes
+- **History & Documentary**: the single-file styles above (history, gym, travel, brand).
+- **Lifestyle & Creator Editorial**: everything in `lifestyle/`. Say "lifestyle" (or "casual", "vlog", "playful"...) or put the clip in `raw-footage/lifestyle/`.
+- Say "auto" and Claude picks the mode and substyle, tells you why, and you can overrule it.
 
 ## How Claude picks the style
 1. If you name it ("edit this as **gym**", `/rough-cut gym`), Claude uses that one.

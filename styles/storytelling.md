@@ -2,6 +2,7 @@
 
 > Applies to **every** video, together with the style file for that video (history, gym or travel).
 > Where a style file gives a more specific rule, the style file wins.
+> In Lifestyle & Creator mode (`styles/lifestyle/`), captions are phrase-based, not word-by-word, and hooks must come from what the creator actually said or did.
 > Source: "Ultimate STORYTELLING masterclass", Jade Beason (YouTube, 11:45), summarized on 2026-11-27. These are ideas written in our own words, not her script.
 
 ## 1. Every video is a tiny story
