@@ -1,6 +1,6 @@
 ---
 name: render
-description: Apply the approved cut list, then add captions, graphics and music following the chosen style in styles/, run quality checks and export a 9:16 video to exports/. Use after /rough-cut has been approved.
+description: Apply the approved cut list, then add captions, graphics and music following the chosen style in styles/ (History & Documentary mode) or styles/lifestyle/ (Lifestyle & Creator Editorial mode), run quality checks and export a 9:16 video to exports/. Use after /rough-cut has been approved.
 argument-hint: "[optional: clip name]"
 ---
 
@@ -8,6 +8,7 @@ argument-hint: "[optional: clip name]"
 
 ## 0. Check
 Find `_work/<clip>/cutlist.json`. If it's missing or not `"approved": true`, **stop** and suggest `/rough-cut`.
+If `cutlist.json` says `"mode": "lifestyle"`, **skip to "Lifestyle & Creator mode" below**; steps 1-6 are for the History & Documentary styles.
 Read the style named in `cutlist.json` (`styles/<style>.md`) in full, and tell the owner which style you're using. If `style` is missing, pick one as in CLAUDE.md rule 6.
 If the style file is still empty, ask whether to use simple defaults (white captions, no music) or run `/learn-style <style>` first.
 
@@ -48,3 +49,58 @@ Turn each piece of feedback into a general rule in the "Do / Don't" section of t
 ## 6. Clean up
 When the owner is happy, offer to delete `_work/<clip>/` to free space (the transcript can be kept if they like).
 Save to GitHub (text files only). Suggest `/save-workflow` if this is one of the first few edits.
+
+---
+
+# Lifestyle & Creator mode
+For a `cutlist.json` with `"mode": "lifestyle"`. Read `styles/lifestyle/` and `_work/<clip>/edit-plan.md` first.
+Render exactly what was approved: no extra B-roll, zooms, overlays or effects that aren't in the plan.
+Settings come from `cutlist.json` → `settings` and `styles/lifestyle/presets.json`.
+
+## R1. Assemble (FFmpeg)
+- Cut each KEEP segment from the original, re-encoding for frame accuracy. Keep the source frame rate (don't convert 30 to 24).
+- Join with 2-4 frame audio crossfades. Use J/L-cuts where the plan says so (offset the audio 4-12 frames from the picture cut).
+- Reframe to 1080x1920: crop around the creator's face, using the crop centers chosen from stills. Never stretch.
+- Insert approved B-roll and keep its natural sound underneath unless the plan says otherwise.
+- Re-transcribe the assembled video (`tools/transcribe.py`) so caption timing matches.
+
+## R2. Look (FFmpeg)
+- Match exposure and white balance between shots if needed (small `eq` / `colorbalance` fixes).
+- Apply the approved treatment: `presets.json` → `visual_treatments.<name>` (empty for Natural).
+- Compare skin tone on one still before and after. If it shifted noticeably, go lighter. Never smooth or lighten skin.
+
+## R3. Sound (FFmpeg)
+- Voice: `audio.voice_chain`. Measure the noise floor in a pause (`astats`); add `audio.light_denoise` only if it's above -50 dB.
+- Keep ambient and activity sound and room tone. No noise gate.
+- Music (only an approved file from `assets/`): at `settings.music_db_under_voice` under the voice, ducked with `audio.duck`.
+  Music-only stretches at the level in `look-and-sound.md`. No music if the plan says none.
+- Sound effects: only the approved ones, from `assets/`.
+- Mix to -14 LUFS, true peak -1 dBTP (two-pass `loudnorm`). Save as `_work/<clip>/final_audio.wav`.
+
+## R4. Captions, punch-ins and overlays (Remotion `CreatorEdit`)
+1. Copy the graded, assembled video into `remotion/public/` (it's ignored by Git).
+2. Put the approved punch-ins and overlays into `cutlist.json` as `"zooms"` and `"overlays"` lists in **source** time
+   (`src_start`, `src_end`, plus `scale`/`focusX`/`focusY`/`kind`, or `kind`/`text`), then build the props:
+   ```
+   python tools/creator_captions.py "_work/<clip>/assembled/transcript.json" --video "<clip>.mp4" --cutlist "_work/<clip>/cutlist.json" --emphasize "<approved words>" --xfade <crossfade seconds>
+   ```
+   It splits captions into natural phrases in the substyle's preset, applies emphasis within the caption-intensity limits,
+   keeps captions above the app buttons, maps zooms/overlays to the edit's timeline, warns if there are more than the
+   intensity allows, and writes `creator_props.json` plus an accessibility `captions.srt`.
+   Use `--y 0.62` (or similar) if captions would cover the face, a product or an activity; `--no-captions` if the owner turned them off.
+3. Render: `cd remotion` then `npx remotion render CreatorEdit "../_work/<clip>/captioned.mp4" --props="../_work/<clip>/creator_props.json"`.
+4. Mux the final audio back in: `ffmpeg -i captioned.mp4 -i final_audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -shortest ...`.
+Freeze frames (Playful): make them in FFmpeg during R1 (`tpad=stop_mode=clone` on that shot) and list them in the plan.
+
+## R5. Quality check
+Everything in step 4 of the history flow (caption sync, safe zones, pops, flash frames), plus:
+- Stills at the hook, 25%, 50%, 75% and the end, and at every punch-in: the face, product and activity are never covered.
+- The punch-ins don't look soft (if they do, lower the scale).
+- Kept pauses, laughter and reactions are still there; nothing sounds clipped at an edge.
+- Skin tones look natural.
+
+## R6. Export and show
+Export with `presets.json` → `export` settings to `exports/<clip name> - v<N>.mp4`, and copy `captions.srt` next to it.
+Show the stills, length, loudness, file location, and **anything from the plan that couldn't be done**.
+Ask: **"Watch it and tell me what to change, in your own words."** Save each note as a rule in the Do / Don't section of
+`styles/lifestyle/README.md`. Clean up as in step 6.

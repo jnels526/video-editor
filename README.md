@@ -54,7 +54,10 @@ Put music tracks, sound effects, logos or fonts you're allowed to use into the `
 
 1. **Copy your clip** into the `raw-footage` folder on My Passport. Short clips (30-90 seconds) work best at first.
    Tip: put it in `raw-footage\gym`, `raw-footage\travel`, `raw-footage\history` or `raw-footage\brand` and Claude picks that style automatically.
-2. Type **`/rough-cut`** (or `/rough-cut gym` to choose the style yourself). Claude transcribes the clip and shows a list of proposed cuts.
+   For videos where **you're the star** (talking to camera, vlogs, product videos, stories, funny rants), use `raw-footage\lifestyle`.
+2. Type **`/rough-cut`** (or `/rough-cut gym` to choose the style yourself).
+   For a creator-led video, type for example `/rough-cut lifestyle casual` or `/rough-cut lifestyle reflective light`,
+   or `/rough-cut auto` to let Claude choose. See "Lifestyle & Creator mode" below. Claude transcribes the clip and shows a list of proposed cuts.
    Reply **"approved"**, or say what to change, for example "keep #3" or "cut the part about my cat".
 3. Type **`/render`**. Claude adds captions, zooms, graphics and music in your style, checks the result,
    and saves it to the `exports` folder.
@@ -63,6 +66,26 @@ Put music tracks, sound effects, logos or fonts you're allowed to use into the `
    ```
    /my-reel-edit
    ```
+
+## Lifestyle & Creator mode
+A second way of editing, for videos that are about **you**: casual chats, opinions, vlogs, product videos,
+personal stories and funny commentary. It keeps your personality in: natural pauses, laughs, reactions and the little
+phrases that connect your thoughts. It keeps you on screen, and only adds B-roll, zooms or text when they actually help.
+
+Pick **what kind of video** it is:
+| Say | For |
+|---|---|
+| `casual` | Talking while you do things, opinions, rambling. Feels like a FaceTime with a friend |
+| `brand` | Thoughtful insights and lessons. Clean, smart, personable |
+| `vlog` | Your day, a routine, a trip, a hobby |
+| `ugc` | A product you actually use |
+| `reflective` | A personal story or something you realized |
+| `playful` | Jokes, frustrations, reactions |
+
+And **how heavy the edit is**: `raw`, `light`, `balanced`, `high-energy` or `cinematic`.
+You can also just say things like "keep my pauses", "fewer zooms", "no music" or "make it about 60 seconds".
+Before anything is rendered, Claude shows you an **edit plan** listing every cut, zoom, caption and piece of text, so you can change or reject any of it.
+The full rules are in `styles/lifestyle/`.
 
 ## Saving your setup to GitHub
 Just tell Claude **"save to GitHub"**. (Or in GitHub Desktop: write a short summary → **Commit** → **Push origin**.)
@@ -80,11 +103,12 @@ Only text files upload. Video is blocked automatically.
 | `references/` | Videos you like, one folder per style, used to learn each style |
 | `assets/` | Music, sound effects, fonts, logos |
 | `exports/` | Finished videos (`name - v1.mp4`, `v2`…) |
-| `styles/` | Your style guides (history, gym, travel, brand). Each grows with every bit of feedback |
+| `styles/` | Your style guides (history, gym, travel, brand), plus the Lifestyle & Creator mode in `styles/lifestyle/`. Each grows with every bit of feedback |
+| `templates/` | The edit plan Claude fills in before a Lifestyle & Creator render |
 | `PROMPTS.md` | The 5 commands and the full prompts behind them |
 | `SETUP.md` | What's installed, and test results |
 | `CLAUDE.md` | Rules Claude always follows in this folder |
-| `tools/` | Helper scripts (transcription, Windows installer) |
+| `tools/` | Helper scripts (transcription, the Lifestyle & Creator cut planner and captions, Windows installer) |
 | `.claude/skills/` | The `/commands` |
 
 ## If something goes wrong
