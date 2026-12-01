@@ -67,10 +67,16 @@
 **Do**
 - Show a picture of whatever is being named (a person, place or document) within 1 second of saying it
 - Keep every shot under 5 seconds in shorts
+- Keep qualifiers and connecting words (is, or, sometimes...) even if it adds a second; meaning and grammar beat speed
+- Leave a short natural pause (about 0.3 s) where a thought ends, before a new sentence
+- Finish a story's outcome before the call to action
+- Keep personality lines and asides that show who you are (e.g. "couldn't tell you their name, but at least we say hey")
+- When fixing a tight cut, extend the edge by 0.15-0.30 s first, then listen at normal speed
 
 **Don't**
 - Don't copy other creators' logos, title graphics, channel names or catchphrases. That includes scroll title cards, neon channel signs and network watermarks seen in the references.
 - Don't leave pauses or "um"s in
+- Don't cut so tight that the first syllable of a word is clipped
 
 ## References studied
 | Video | Creator | Link | What I took from it |
