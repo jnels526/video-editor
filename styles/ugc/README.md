@@ -121,7 +121,8 @@ every sound effect with its time, and the clean-up audio settings with the measu
 
 **Do**
 - Remove background noise, pauses, filler words and anything unprofessional on every edit (2026-12-06, Jas's original request)
-- Render without music; Jas adds songs in TikTok or Instagram (project rule)
+- Render without music unless Jas names a song for that video; Jas usually adds songs in TikTok or Instagram (project rule)
+- Blur personal info that shows on screen (account name, email, recent files) before rendering (video 1, 2026-12-06)
 
 **Don't**
 -
