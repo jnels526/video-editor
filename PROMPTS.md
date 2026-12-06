@@ -10,6 +10,7 @@ The detailed versions Claude actually follows are in `.claude/skills/<name>/SKIL
 | 2. Style | `/learn-style <3-5 links>` | Once, then again whenever you want a new look |
 | 3. First cut | `/rough-cut` | Every new video |
 | 3b. First cut, creator-led | `/rough-cut lifestyle [casual/brand/vlog/ugc/reflective/playful] [raw/light/balanced/high-energy/cinematic]`, or `/rough-cut auto` | A video about you |
+| 3c. First cut, UGC | `/rough-cut ugc <niche> <voiceover/music/talking-head/mix>`, e.g. `/rough-cut ugc tech voiceover` | Product, how-to or review videos with sound effects and text |
 | 4. Render | `/render` | After you approve the cut |
 | 5. Lock it in | `/save-workflow` | After your first 1-3 videos come out how you like |
 | Everything at once | `/my-reel-edit` | After step 5 exists |

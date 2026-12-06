@@ -1,0 +1,77 @@
+{
+  "_about": "UGC mode as numbers. Read by tools/plan_cuts.py (--mode ugc), tools/creator_captions.py (--preset ugc_bold, --accent) and tools/ugc_sfx.py. Keep in step with README.md, audio-types.md, niches.md and sound-effects.md.",
+  "mode": "ugc",
+
+  "cutting": {
+    "_about": "Fed to plan_cuts.py on top of the lifestyle 'ugc' substyle. pause_preservation 0 = pauses over 0.25s trimmed to about 0.15s; cut_frequency 5 = every um/uh cut, soft fillers flagged for Claude to cut when they add nothing.",
+    "base_substyle": "ugc",
+    "base_intensity": "high-energy",
+    "controls": { "cut_frequency": 5, "pause_preservation": 0, "caption_intensity": 4, "text_overlay_frequency": 4, "sfx_frequency": 5, "zoom_intensity": 4, "music_intensity": 0 },
+    "edge_handle_s": 0.1,
+    "edge_handle_range_s": [0.08, 0.12],
+    "always_cut": ["strong fillers (um, uh, er, ah, hmm)", "pauses over 0.25s (trimmed to about 0.12-0.15s)", "dead air at start and end",
+                   "false starts and retakes (keep the best take)", "coughs, sniffs, throat clears, mouth clicks, loud breaths",
+                   "off-topic asides and recording chatter", "background voices and notification sounds"],
+    "soft_fillers_cut_when_meaningless": ["like", "you know", "i mean", "so", "basically", "actually", "literally", "kind of", "sort of", "right", "okay so"]
+  },
+
+  "audio": {
+    "_about": "Clean-up for every spoken part. Stronger than Lifestyle mode on purpose: UGC must sound professional. Measure the noise floor in a pause first (astats).",
+    "clean_chain": "highpass=f=80,lowpass=f=15000,adeclick,afftdn=nr=14:nf=-38:tn=1,deesser=i=0.3,acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=3",
+    "clean_chain_heavy": "highpass=f=90,lowpass=f=14000,adeclick,afftdn=nr=22:nf=-32:tn=1,deesser=i=0.4,acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=3",
+    "use_heavy_when_noise_floor_above_db": -45,
+    "rnnoise": "If models/rnnoise/sh.rnnn exists (from the arnndn-models project), arnndn=m=models/rnnoise/sh.rnnn:mix=0.85 can replace afftdn for hum, fans and traffic. Listen before and after.",
+    "music_db_under_voice": -20,
+    "music_only_lufs": -14,
+    "duck": "sidechaincompress=threshold=0.03:ratio=10:attack=15:release=350",
+    "loudness": { "integrated_lufs": -14, "true_peak_db": -1, "lra": 9 },
+    "crossfade_frames": [2, 3]
+  },
+
+  "sfx": {
+    "max_per_30s": [2, 6],
+    "max_in_first_3s": 2,
+    "db_under_voice": [-24, -18],
+    "db_under_music": -6,
+    "folder": "assets/sfx"
+  },
+
+  "captions": {
+    "_about": "ugc_bold is added to the caption presets by creator_captions.py when --preset ugc_bold is used. Accent color comes from the niche.",
+    "preset": {
+      "label": "UGC bold",
+      "font": "Inter, 'Segoe UI', Helvetica, Arial, sans-serif",
+      "weight": 800, "size_px": 58, "case": "sentence",
+      "color": "#FFFFFF", "shadow": "0 0 3px rgba(0,0,0,0.95), 0 3px 0 rgba(0,0,0,0.9), 0 4px 14px rgba(0,0,0,0.55)", "box": null,
+      "max_words": 4, "max_chars_per_line": 18, "max_lines": 2,
+      "y": 0.68, "animation": "pop", "anim_frames": 3,
+      "emphasis": "bold_accent"
+    }
+  },
+
+  "text": {
+    "max_on_screen_besides_captions": 1,
+    "min_seconds": 1.5,
+    "max_seconds": 4.0,
+    "seconds_per_word": 0.3
+  },
+
+  "look": {
+    "default_treatment": "clean_commercial",
+    "tech_treatment": "eq=contrast=1.05:saturation=1.03,colorbalance=bs=0.015:bm=0.01,unsharp=5:5:0.3"
+  },
+
+  "niches": {
+    "tech":     { "accent": "#2F8CFF", "sfx": ["tech", "whoosh", "ding", "pop"],    "avg_shot_s": [1.5, 2.5] },
+    "beauty":   { "accent": "#FF7AA8", "sfx": ["sparkle", "pop", "whoosh", "ding"], "avg_shot_s": [2, 3] },
+    "fitness":  { "accent": "#F5B800", "sfx": ["impact", "whoosh", "riser"],        "avg_shot_s": [2, 3] },
+    "food":     { "accent": "#FF8A3D", "sfx": ["pop", "ding", "whoosh"],            "avg_shot_s": [1, 2.5] },
+    "travel":   { "accent": "#1FB5A8", "sfx": ["whoosh", "camera", "pop"],          "avg_shot_s": [1.5, 3] },
+    "home":     { "accent": "#6FAF8A", "sfx": ["sparkle", "pop", "whoosh"],         "avg_shot_s": [1.5, 2.5] },
+    "fashion":  { "accent": "#C2185B", "sfx": ["whoosh", "camera", "pop"],          "avg_shot_s": [1, 2] },
+    "wellness": { "accent": "#9B87F5", "sfx": ["ding", "whoosh"],                   "avg_shot_s": [2.5, 3.5] },
+    "business": { "accent": "#10B981", "sfx": ["pop", "cash", "ding", "whoosh"],    "avg_shot_s": [1.5, 2.5] }
+  },
+
+  "audio_types": ["voiceover", "music", "talking-head", "mix"]
+}

@@ -9,6 +9,9 @@ Usage (from the project folder), after the approved cuts are assembled and re-tr
          --cutlist "_work/<clip>/cutlist.json" [--preset conversational] [--emphasize "free,never"] \
          [--y 0.70] [--platform all] [--no-captions] [--out _work/<clip>/creator_props.json]
 
+UGC mode: a cutlist.json with "mode": "ugc" uses the bold "ugc_bold" caption preset from styles/ugc/presets.json
+and the accent color of its niche. --accent "#2F8CFF" (or a niche name such as tech) overrides the accent color.
+
 --cutlist reads the substyle (for the default preset), caption intensity and limits from the plan, plus any
 "zooms" and "overlays" listed there in source time (src_start/src_end), which are mapped to the edit's timeline.
 The video file must be copied into remotion/public/ first (Remotion only reads files from there).
@@ -24,6 +27,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
 PRESETS = PROJECT / "styles" / "lifestyle" / "presets.json"
+UGC_PRESETS = PROJECT / "styles" / "ugc" / "presets.json"
 STRONG_FILLERS = {"um", "uh", "uhm", "umm", "er", "erm", "ah", "hmm", "mm", "uhh", "mmm"}
 PHRASE_GAP_S = 0.3
 HOLD_S = 0.4
@@ -169,6 +173,7 @@ def main():
     ap.add_argument("--fps", type=float, default=None)
     ap.add_argument("--no-captions", action="store_true")
     ap.add_argument("--xfade", type=float, default=0.0, help="audio crossfade length in seconds used at each join, if it shortened the edit")
+    ap.add_argument("--accent", default=None, help="emphasis color: a hex color or a UGC niche name (tech, beauty, ...)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -176,7 +181,17 @@ def main():
     t = json.loads(Path(args.transcript).read_text(encoding="utf-8"))
     plan = json.loads(Path(args.cutlist).read_text(encoding="utf-8")) if args.cutlist else {}
     substyle = plan.get("substyle", presets["defaults"]["substyle"])
-    preset_name = args.preset or presets["substyles"][substyle]["caption_preset"]
+    ugc = json.loads(UGC_PRESETS.read_text(encoding="utf-8"))
+    presets["caption_presets"]["ugc_bold"] = ugc["captions"]["preset"]
+    is_ugc = plan.get("mode") == "ugc"
+    preset_name = args.preset or ("ugc_bold" if is_ugc else presets["substyles"][substyle]["caption_preset"])
+    accent = args.accent or (plan.get("niche") if is_ugc else None)
+    if accent:
+        if not accent.startswith("#"):
+            if accent not in ugc["niches"]:
+                sys.exit(f"Unknown niche '{accent}' for --accent. Use a hex color or one of: {', '.join(ugc['niches'])}")
+            accent = ugc["niches"][accent]["accent"]
+        presets["brand"] = dict(presets["brand"], accent=accent, accent_on_dark=accent)
     if preset_name not in presets["caption_presets"]:
         sys.exit(f"Unknown caption preset '{preset_name}'. Choose from: {', '.join(presets['caption_presets'])}")
     preset = presets["caption_presets"][preset_name]

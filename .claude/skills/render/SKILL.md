@@ -8,7 +8,7 @@ argument-hint: "[optional: clip name]"
 
 ## 0. Check
 Find `_work/<clip>/cutlist.json`. If it's missing or not `"approved": true`, **stop** and suggest `/rough-cut`.
-If `cutlist.json` says `"mode": "lifestyle"`, **skip to "Lifestyle & Creator mode" below**; steps 1-6 are for the History & Documentary styles.
+If `cutlist.json` says `"mode": "lifestyle"`, **skip to "Lifestyle & Creator mode" below**; if it says `"mode": "ugc"`, **skip to "UGC mode" at the end**. Steps 1-6 are for the History & Documentary styles.
 Read the style named in `cutlist.json` (`styles/<style>.md`) in full, and tell the owner which style you're using. If `style` is missing, pick one as in CLAUDE.md rule 6.
 If the style file is still empty, ask whether to use simple defaults (white captions, no music) or run `/learn-style <style>` first.
 
@@ -104,3 +104,36 @@ Export with `presets.json` → `export` settings to `exports/<clip name> - v<N>.
 Show the stills, length, loudness, file location, and **anything from the plan that couldn't be done**.
 Ask: **"Watch it and tell me what to change, in your own words."** Save each note as a rule in the Do / Don't section of
 `styles/lifestyle/README.md`. Clean up as in step 6.
+
+---
+
+# UGC mode
+For a `cutlist.json` with `"mode": "ugc"`. Read `styles/ugc/` and `_work/<clip>/edit-plan.md` first.
+Render exactly what was approved. Settings come from `styles/ugc/presets.json`. Keep every temp file in `_work/<clip>/`.
+
+## G1. Clean the voice (FFmpeg), before cutting
+- Measure the noise floor in a pause (`astats`). Apply `audio.clean_chain`, or `audio.clean_chain_heavy` if the floor is above
+  `use_heavy_when_noise_floor_above_db`. Listen to (or measure) a before/after on one sentence: if the voice sounds thin or watery, go lighter.
+- Voiceover laid over footage: clean the mixed track. Separate voiceover file: clean it alone, then lay it over the picture.
+
+## G2. Assemble (FFmpeg)
+- Cut each KEEP segment from the original (re-encode for frame accuracy, source frame rate), using the cleaned audio.
+- Join with 2-3 frame audio crossfades. Reframe to 1080x1920 (scale 4K down; never stretch).
+- Insert approved B-roll or screen shots; apply the approved punch-ins.
+- Re-transcribe the assembled video so captions line up.
+
+## G3. Sound
+- Music only if the owner named a song: put the approved section from `assets/music/` under the voice at
+  `audio.music_db_under_voice`, ducked with `audio.duck`, up to `music_only_lufs` in parts with no speech; fade in/out 0.5-1s.
+- Sound effects: `python tools/ugc_sfx.py "_work/<clip>/final_audio.wav" "_work/<clip>/sfx_cues.json"` (edit times). Fix any warnings.
+- Mix to -14 LUFS, true peak -1 dBTP (two-pass `loudnorm`).
+
+## G4. Captions and text (Remotion `CreatorEdit`)
+Same as R4 above, but `creator_captions.py` picks the bold `ugc_bold` captions and the niche's accent color by itself
+(from `cutlist.json`). Use `--emphasize` for product names and numbers, `--no-captions` for music-only videos.
+
+## G5. Check and export
+Everything in R5, plus: no pause longer than about 0.3s anywhere, no audible um/uh, no noise bursts at the joins,
+sound effects never cover a key word, text never covers the product or hands.
+Export to `exports/<clip> - v<N>.mp4` with the `.srt`. Show stills, length, loudness, and what couldn't be done.
+Save each piece of feedback as a rule in the Do / Don't of `styles/ugc/README.md`.
