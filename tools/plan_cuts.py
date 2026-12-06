@@ -23,6 +23,11 @@ Usage (from the project folder):
   #   --fps 29.97                                        frame rate for snapping (read from --media if given)
   #   --out _work/<clip>/cutlist.json
 
+  # UGC mode (styles/ugc/): tight, clean cutting on top of the 'ugc' substyle. Every um/uh and every pause over
+  # 0.25s is cut, edges are 0.08-0.12s. Soft fillers are flagged; Claude removes the meaningless ones with --remove.
+  python tools/plan_cuts.py plan "_work/<clip>/transcript.json" --mode ugc --niche tech --audio-type voiceover \
+        --media "raw-footage/UGC/<clip>.mov"
+
 Writes cutlist.json (approved: false) and prints a readable summary. Python standard library only.
 """
 
@@ -36,6 +41,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
 PRESETS = PROJECT / "styles" / "lifestyle" / "presets.json"
+UGC_PRESETS = PROJECT / "styles" / "ugc" / "presets.json"
 
 STRONG_FILLERS = {"um", "uh", "uhm", "umm", "er", "erm", "ah", "hmm", "mm", "uhh", "mmm"}
 SOFT_FILLERS = {"like", "basically", "actually", "literally", "so", "you know", "i mean", "kind of", "sort of"}
@@ -238,7 +244,7 @@ def plan(t, presets, substyle, intensity, overrides, edge, removes, ranges, medi
     d = derived(presets, controls)
     if edge is None:
         edge = presets["intensities"][intensity].get("edge_handle_s", presets["defaults"]["edge_handle_s"])
-    lo, hi = presets["defaults"]["edge_handle_range_s"]
+    lo, hi = extra.get("_edge_range") or presets["defaults"]["edge_handle_range_s"]
     if not lo <= edge <= hi:
         print(f"Note: edge {edge}s is outside the usual {lo}-{hi}s range.")
 
@@ -403,8 +409,29 @@ def plan(t, presets, substyle, intensity, overrides, edge, removes, ranges, medi
     }
 
 
+def ugc_plan(t, presets, niche, audio_type, overrides, edge, removes, ranges, media, fps):
+    """UGC mode: the lifestyle 'ugc' substyle at high energy with the UGC clean-up controls forced on."""
+    ugc = json.loads(UGC_PRESETS.read_text(encoding="utf-8"))
+    if audio_type and audio_type not in ugc["audio_types"]:
+        sys.exit(f"Unknown audio type '{audio_type}'. Choose from: {', '.join(ugc['audio_types'])}")
+    c = ugc["cutting"]
+    forced = dict(c["controls"])
+    forced.update({k: v for k, v in overrides.items() if k not in ("cut_frequency", "pause_preservation")})
+    forced["_edge_range"] = c["edge_handle_range_s"]
+    p = plan(t, presets, c["base_substyle"], c["base_intensity"], forced,
+             c["edge_handle_s"] if edge is None else edge, removes, ranges, media, fps)
+    p.update({"mode": "ugc", "style": "ugc", "niche": niche, "audio_type": audio_type})
+    if niche and niche not in ugc["niches"]:
+        p["limitations"].append(f"Niche '{niche}' has no playbook in styles/ugc/niches.md yet: use the closest one and add it after the edit.")
+    p["limitations"].append("Soft fillers (like, you know, so...) are flagged, not cut: remove each one that adds nothing with --remove.")
+    return p
+
+
 def print_plan(p):
-    print(f"Mode: Lifestyle & Creator | substyle: {p['substyle']} | intensity: {p['intensity']}")
+    if p.get("mode") == "ugc":
+        print(f"Mode: UGC | niche: {p.get('niche')} | audio: {p.get('audio_type')}")
+    else:
+        print(f"Mode: Lifestyle & Creator | substyle: {p['substyle']} | intensity: {p['intensity']}")
     s = p["settings"]
     print(f"Pauses up to {s['keep_pauses_up_to_s']}s kept; longer ones trimmed to about {s['trim_longer_pauses_to_s']}s; "
           f"fillers: {s['filler_policy']}; cut edges: {p['edge_handle_s']}s")
@@ -438,6 +465,9 @@ def main():
     s2.add_argument("--media", default=None)
     s2.add_argument("--fps", type=float, default=None)
     s2.add_argument("--out", default=None)
+    s2.add_argument("--mode", default="lifestyle", choices=["lifestyle", "ugc"])
+    s2.add_argument("--niche", default=None, help="UGC mode: tech, beauty, fitness, food, travel, ...")
+    s2.add_argument("--audio-type", default=None, help="UGC mode: voiceover, music, talking-head or mix")
     args = ap.parse_args()
 
     t = json.loads(Path(args.transcript).read_text(encoding="utf-8"))
@@ -453,8 +483,12 @@ def main():
     fps = args.fps or (probe_fps(args.media) if args.media else None)
     if not fps:
         print("Note: no frame rate known (give --fps or --media); cut points are not snapped to frames yet.")
-    p = plan(t, presets, args.substyle or presets["defaults"]["substyle"], args.intensity, overrides,
-             args.edge, args.remove, args.range, args.media, fps)
+    if args.mode == "ugc":
+        p = ugc_plan(t, presets, args.niche, args.audio_type, overrides,
+                     args.edge, args.remove, args.range, args.media, fps)
+    else:
+        p = plan(t, presets, args.substyle or presets["defaults"]["substyle"], args.intensity, overrides,
+                 args.edge, args.remove, args.range, args.media, fps)
     out = Path(args.out) if args.out else Path(args.transcript).with_name("cutlist.json")
     out.write_text(json.dumps(p, indent=2, ensure_ascii=False), encoding="utf-8")
     print_plan(p)

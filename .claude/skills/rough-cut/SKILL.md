@@ -1,7 +1,7 @@
 ---
 name: rough-cut
-description: Transcribe the newest clip in raw-footage with word-level timestamps and propose a cut list (filler words, retakes, false starts, long pauses), in History & Documentary mode (the existing styles) or Lifestyle & Creator Editorial mode. Always stops and waits for approval. Use when the owner drops in new footage or asks for a first cut.
-argument-hint: "[style or 'lifestyle [substyle] [intensity]' or 'auto'] [optional: file name]"
+description: Transcribe the newest clip in raw-footage with word-level timestamps and propose a cut list (filler words, retakes, false starts, long pauses), in History & Documentary mode (the existing styles), Lifestyle & Creator Editorial mode or UGC mode. Always stops and waits for approval. Use when the owner drops in new footage or asks for a first cut.
+argument-hint: "[style or 'lifestyle [substyle] [intensity]' or 'ugc <niche> <audio type>' or 'auto'] [optional: file name]"
 ---
 
 # Rough cut with an approval gate
@@ -11,6 +11,7 @@ $ARGUMENTS may hold a style name (`gym`, `travel`, `history` or any file in `sty
 Use the file if given, otherwise the newest video in `raw-footage/` (including its subfolders). Tell the owner which file you're using.
 
 **Pick the mode first** (see CLAUDE.md rule 6):
+- `ugc` in $ARGUMENTS (without `lifestyle`), or a clip in `raw-footage/UGC/`: **UGC mode**. Skip to "UGC mode" at the end.
 - `lifestyle` in $ARGUMENTS, a clip in `raw-footage/lifestyle/`, or the owner describing a creator-led video
   (casual talk, vlog, product, reflection, comedy): **Lifestyle & Creator Editorial**. Skip to "Lifestyle & Creator mode" below.
 - `auto`: transcribe (step 2), then follow "Auto Detect" in `styles/lifestyle/README.md` to choose between the two modes.
@@ -98,3 +99,36 @@ overlays (exact text, only from what was said), audio, length, claims to fact-ch
 Show it in plain English, in a short form, and end with:
 **"Reply 'approved' or tell me what to change."**
 Update and re-show for each change. When approved, set `"approved": true` in `cutlist.json` and say: "Run /render when you're ready."
+
+---
+
+# UGC mode
+Used instead of steps 3-5 when the mode is UGC (`styles/ugc/`). Steps 1-2 (pick the clip, transcribe) are the same.
+
+## U1. Read the mode and get the two answers
+Read all of `styles/ugc/` (README, audio-types, niches, sound-effects, presets.json) and `styles/storytelling.md`.
+$ARGUMENTS should hold the **niche** and the **audio type** (`/rough-cut ugc tech voiceover`). Ask for whichever is missing,
+in one short question with the options, before cutting. If the niche has a style file (`gym.md`, `travel.md`), read it too.
+If the owner named a song, note the file and section; otherwise there's no music.
+
+## U2. Look and listen
+- Stills every 2s (`ffmpeg -i "<file>" -vf fps=0.5,scale=360:-1 "_work/<clip>/stills/s_%03d.jpg"`) and a contact sheet, to see the shots.
+- Noise floor and gaps: `ffmpeg -i "<file>" -af "astats,silencedetect=n=-40dB:d=0.25" -f null -`.
+- Long gaps with no speech: decide from the stills if the picture there is worth keeping (a reveal, proof on a screen) or is dead time.
+
+## U3. Run the cut planner in UGC mode
+```
+python tools/plan_cuts.py plan "_work/<clip>/transcript.json" --mode ugc --niche <niche> --audio-type <type> --media "raw-footage/UGC/<file>"
+```
+It cuts every um/uh, trims every pause over 0.25s and leaves tight 0.1s edges. Then add your judgment calls with `--remove`:
+each soft filler that adds nothing, stumbles, retakes (keep the best take), coughs, chatter and off-topic bits.
+For music-only videos there's no transcript to cut on: pick shots from the stills and cut on actions instead.
+
+## U4. Plan text and sound effects
+- On-screen text from the niche playbook: the hook line, steps or feature names, numbers Jas said, a soft CTA. Exact words only from what was said.
+- Sound effects from `sound-effects.md` within the limits; check `assets/sfx/` for what's available and list what's missing.
+- Put text in `cutlist.json` as `"overlays"` (source time) and sound effects in `_work/<clip>/sfx_cues.json` (edit time, after assembly).
+
+## U5. Show the UGC edit plan and STOP
+Fill in `templates/ugc-edit-plan.md` as `_work/<clip>/edit-plan.md` and show it in a short, plain form. End with:
+**"Reply 'approved' or tell me what to change."** When approved, set `"approved": true` in `cutlist.json` and say: "Run /render when you're ready."

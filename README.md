@@ -87,6 +87,16 @@ You can also just say things like "keep my pauses", "fewer zooms", "no music" or
 Before anything is rendered, Claude shows you an **edit plan** listing every cut, zoom, caption and piece of text, so you can change or reject any of it.
 The full rules are in `styles/lifestyle/`.
 
+## UGC mode
+For short, punchy videos with **sound effects, on-screen text and captions**. Put the clip in `raw-footage\UGC` and type
+`/rough-cut ugc <niche> <audio type>`, for example `/rough-cut ugc tech voiceover` or `/rough-cut ugc beauty talking-head`.
+- **Niche**: what the video is about (tech, beauty, fitness, food, travel, home, fashion, wellness, business). It sets the hook, text, caption color and sound effects.
+- **Audio type**: `voiceover`, `music`, `talking-head` or `mix`.
+- Every UGC edit **always** removes background noise, pauses, filler words ("um", "uh", and "like" when it adds nothing) and anything that sounds unprofessional.
+- No music unless you name a song for that video. Sound effects go in `assets\sfx\<type>\` (for example `assets\sfx\whoosh\`).
+
+The full rules are in `styles/ugc/`.
+
 ## Saving your setup to GitHub
 Just tell Claude **"save to GitHub"**. (Or in GitHub Desktop: write a short summary → **Commit** → **Push origin**.)
 Only text files upload. Video is blocked automatically.
@@ -103,8 +113,8 @@ Only text files upload. Video is blocked automatically.
 | `references/` | Videos you like, one folder per style, used to learn each style |
 | `assets/` | Music, sound effects, fonts, logos |
 | `exports/` | Finished videos (`name - v1.mp4`, `v2`…) |
-| `styles/` | Your style guides (history, gym, travel, brand), plus the Lifestyle & Creator mode in `styles/lifestyle/`. Each grows with every bit of feedback |
-| `templates/` | The edit plan Claude fills in before a Lifestyle & Creator render |
+| `styles/` | Your style guides (history, gym, travel, brand), plus the Lifestyle & Creator mode in `styles/lifestyle/` and UGC mode in `styles/ugc/`. Each grows with every bit of feedback |
+| `templates/` | The edit plans Claude fills in before a Lifestyle & Creator or UGC render |
 | `PROMPTS.md` | The 5 commands and the full prompts behind them |
 | `SETUP.md` | What's installed, and test results |
 | `CLAUDE.md` | Rules Claude always follows in this folder |

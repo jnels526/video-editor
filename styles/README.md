@@ -10,11 +10,13 @@ Each file here is one editing style. Claude picks one for every edit.
 | `brand.md` | Faceless personal brand: your voice, no face, an editorial magazine look (mini-docs, visual essays, visual diaries) |
 | `storytelling.md` | Storytelling rules used for **every** video (hooks, tension, payoff) |
 | `_template.md` | Blank starting point for a new style |
+| `ugc/` | **A separate editing mode**, UGC: sound effects, on-screen text and captions, styled to the niche you name (tech, beauty, fitness...) and the audio type (voiceover, music, talking head, mix). Always removes background noise, pauses and filler words. Start with `ugc/README.md` |
 | `lifestyle/` | **A separate editing mode**, Lifestyle & Creator Editorial: you on camera, casual talk, vlogs, products, reflections, comedy. Six substyles and five editing intensities. Start with `lifestyle/README.md` |
 
-## Two editing modes
+## Three editing modes
 - **History & Documentary**: the single-file styles above (history, gym, travel, brand).
 - **Lifestyle & Creator Editorial**: everything in `lifestyle/`. Say "lifestyle" (or "casual", "vlog", "playful"...) or put the clip in `raw-footage/lifestyle/`.
+- **UGC**: everything in `ugc/`. Say "UGC" plus the niche and audio type, e.g. "UGC, tech, voiceover", or put the clip in `raw-footage/UGC/`.
 - Say "auto" and Claude picks the mode and substyle, tells you why, and you can overrule it.
 
 ## How Claude picks the style
